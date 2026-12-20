@@ -94,7 +94,7 @@ function Lightbox({ index, onClose, onChange }: LightboxProps) {
       role="dialog"
       aria-modal="true"
       aria-label={`Photo : ${item.title}`}
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/95 p-6 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-ink p-6"
       onClick={onClose}
     >
       <button

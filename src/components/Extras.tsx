@@ -143,7 +143,7 @@ export function CookieBanner() {
   if (choice) return null;
 
   return (
-    <div role="dialog" aria-label="Gestion des cookies" className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-2xl flex-col gap-4 border border-white/15 bg-ink/95 p-6 backdrop-blur md:flex-row md:items-center md:justify-between">
+    <div role="dialog" aria-label="Gestion des cookies" className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-2xl flex-col gap-4 border border-white/15 bg-ink p-6 md:flex-row md:items-center md:justify-between">
       <p className="text-xs leading-relaxed text-mist">
         Nous utilisons des statistiques de fréquentation anonymes si vous les acceptez. Vous pouvez refuser sans conséquence.
       </p>

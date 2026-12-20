@@ -66,8 +66,8 @@ export default function Hero({ ready }: HeroProps) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-ink/20" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-transparent to-transparent" />
-        <div className="absolute -right-24 top-1/4 h-[60vh] w-[60vh] rounded-full bg-terracotta/25 blur-[120px]" />
-        <div className="absolute -left-20 bottom-0 h-[50vh] w-[50vh] rounded-full bg-rose/20 blur-[120px]" />
+        <div className="absolute -right-24 top-1/4 h-[60vh] w-[60vh] rounded-full bg-[radial-gradient(circle,rgba(201,112,79,0.3)_0%,transparent_70%)]" />
+        <div className="absolute -left-20 bottom-0 h-[50vh] w-[50vh] rounded-full bg-[radial-gradient(circle,rgba(232,180,174,0.22)_0%,transparent_70%)]" />
       </div>
 
       <span

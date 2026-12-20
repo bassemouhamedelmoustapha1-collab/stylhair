@@ -80,7 +80,7 @@ export default function Navbar() {
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-[transform,background-color,border-color] duration-500 ${
           hidden && !open ? '-translate-y-full' : 'translate-y-0'
-        } ${scrolled ? 'border-b border-white/5 bg-ink/80 backdrop-blur-md' : 'border-b border-transparent'}`}
+        } ${scrolled ? 'border-b border-white/5 bg-ink/95 md:bg-ink/80 md:backdrop-blur-md' : 'border-b border-transparent'}`}
       >
         <div className="mx-auto flex h-20 max-w-[1600px] items-center justify-between px-6 lg:px-12">
           <a href="#accueil" aria-label="STYL HAIR, retour à l'accueil" onClick={(e) => { e.preventDefault(); goHome('accueil'); }}>
