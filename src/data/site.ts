@@ -161,8 +161,8 @@ export const contactEmail = '';
 /** Numéro WhatsApp au format international, sans + ni espaces (ex. 33763723434). Vide = bouton masqué. */
 export const whatsappNumber = '33763723434';
 
-/** Identifiant Google Analytics (ex. G-XXXXXXX). Vide = aucun suivi n'est chargé. */
-export const analyticsId = '';
+/** Conteneur Google Tag Manager (ex. GTM-XXXXXXX). Chargé seulement après acceptation des cookies. Vide = aucun suivi. */
+export const gtmId = 'GTM-TCBQXBSQ';
 
 /** Tarif affiché par prestation (texte libre, ex. « À partir de 60 € »). Vide = « Tarif sur demande ». */
 export const prestationPrices: Record<string, string> = {};

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { MessageCircle } from 'lucide-react';
-import { analyticsId, brand, contactEmail, faqItems, openingHours, whatsappNumber } from '../data/site';
+import { brand, contactEmail, faqItems, gtmId, openingHours, whatsappNumber } from '../data/site';
 
 /** Questions fréquentes. Masquée tant que aucune question n'est renseignée. */
 export function FaqSection() {
@@ -123,16 +123,14 @@ export function CookieBanner() {
   const [choice, setChoice] = useState<string | null>(() => localStorage.getItem(CONSENT_KEY));
 
   useEffect(() => {
-    if (choice !== 'accepted' || !analyticsId) return;
+    if (choice !== 'accepted' || !gtmId) return;
+    const w = window as unknown as { dataLayer: unknown[] };
+    w.dataLayer = w.dataLayer || [];
+    w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
     const script = document.createElement('script');
     script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${analyticsId}`;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${gtmId}`;
     document.head.appendChild(script);
-    const w = window as unknown as { dataLayer: unknown[]; gtag: (...a: unknown[]) => void };
-    w.dataLayer = w.dataLayer || [];
-    w.gtag = (...args: unknown[]) => w.dataLayer.push(args);
-    w.gtag('js', new Date());
-    w.gtag('config', analyticsId);
   }, [choice]);
 
   const decide = (value: 'accepted' | 'refused') => {
