@@ -2,7 +2,7 @@
 // Les prix sont recalculés ici, à partir du catalogue, et jamais repris du navigateur.
 // Variable d'environnement requise : STRIPE_SECRET_KEY (clé secrète, sk_test_... ou sk_live_...).
 // Variable optionnelle : SITE_URL (ex. https://www.exemple.fr), utilisée pour les retours après paiement.
-import { products } from '../src/data/site';
+import { products } from '../src/data/site.js';
 
 type Req = {
   method?: string;
