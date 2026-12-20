@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ArrowLeft, Minus, Plus, Trash2 } from 'lucide-react';
 import { useCart } from '../lib/cart';
 import { HOME_TITLE, navigate, productPath } from '../lib/router';
@@ -9,35 +9,12 @@ const eur = (n: number) => n.toLocaleString('fr-FR', { style: 'currency', curren
 /** Page panier, avec passage à la caisse sécurisée Stripe. */
 export default function CartPage() {
   const { lines, total, setQty, remove, count } = useCart();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
   useEffect(() => {
     document.title = `Panier | STYL HAIR`;
     return () => {
       document.title = HOME_TITLE;
     };
   }, []);
-
-  const checkout = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/create-checkout-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: lines.map((l) => ({ id: l.product.id, qty: l.qty })) }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (!res.ok || !data.url) {
-        throw new Error(data.error ?? 'Impossible de lancer le paiement.');
-      }
-      window.location.href = data.url;
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Impossible de lancer le paiement.');
-      setLoading(false);
-    }
-  };
 
   return (
     <section aria-labelledby="cart-title" className="bg-ink px-6 pb-32 pt-32 lg:px-12 lg:pt-40">
@@ -120,20 +97,19 @@ export default function CartPage() {
                 <p className="mt-2 font-display text-4xl text-champagne">{eur(total)}</p>
                 <p className="mt-2 text-xs text-mist/80">Frais de livraison calculés à l'étape suivante.</p>
               </div>
-              <button
-                type="button"
-                onClick={checkout}
-                disabled={loading}
-                className="bg-gold px-10 py-5 text-[0.7rem] uppercase tracking-[0.3em] text-ink transition-colors hover:bg-cream disabled:cursor-wait disabled:opacity-60"
-              >
-                {loading ? 'Redirection…' : 'Passer la commande'}
-              </button>
+              <div className="text-left md:text-right">
+                <button
+                  type="button"
+                  disabled
+                  className="cursor-not-allowed border border-white/15 px-10 py-5 text-[0.7rem] uppercase tracking-[0.3em] text-mist/70"
+                >
+                  Commande bientôt disponible
+                </button>
+                <p className="mt-4 text-sm text-mist">
+                  Pour commander dès maintenant, appelez le salon au {brand.phoneDisplay}.
+                </p>
+              </div>
             </div>
-            {error && (
-              <p role="alert" className="mt-6 text-sm text-terracotta">
-                {error} Vous pouvez aussi appeler le salon au {brand.phoneDisplay}.
-              </p>
-            )}
           </>
         )}
       </div>
