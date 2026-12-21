@@ -146,6 +146,40 @@ export const products: Product[] = [
   { id: 'sheamoisture-coconut', category: 'Crème sans rinçage', brand: 'SheaMoisture', name: 'Coconut & Hibiscus Crème sans rinçage', size: '340 g', price: 14.8, text: 'Crème sans rinçage à la noix de coco et à l’hibiscus, pour les cheveux bouclés et frisés.', retailer: 'Notino', url: 'https://www.notino.fr/shea-moisture/coconut-hibiscus-creme-sans-rincage-pour-cheveux-boucles/', image: '/images/produit-sheamoisture-coconut.jpg' },
 ];
 
+/** Descriptions détaillées affichées sur la fiche produit (ids de `products`). */
+export const productDetails: Record<string, { description: string; usage: string[] }> = {
+  'cantu-repair-cream': {
+    description:
+      'Une crème sans rinçage au beurre de karité et aux huiles naturelles. Elle nourrit les cheveux texturés et aide à garder les longueurs souples et hydratées, jour après jour.',
+    usage: ['Appliquer sur cheveux humides ou secs.', 'Insister sur les longueurs et les pointes.', 'Coiffer ensuite comme d’habitude.'],
+  },
+  'mielle-pomegranate': {
+    description:
+      'Un après-shampooing sans rinçage à l’huile de babassu et au miel, pensé pour les cheveux crépus et frisés. Il apporte de la douceur et aide à démêler, pour des cheveux plus faciles à coiffer.',
+    usage: ['Appliquer sur cheveux humides après le shampooing.', 'Démêler doucement avec les doigts ou un peigne à dents larges.', 'Laisser sécher ou coiffer.'],
+  },
+  'creme-of-nature-argan': {
+    description:
+      'Un soin sans rinçage à l’huile d’argan qui renforce la fibre capillaire et donne de la brillance. Léger, il convient aux cheveux qui ont besoin de douceur sans être alourdis.',
+    usage: ['Appliquer sur cheveux humides ou secs.', 'Répartir sur toute la longueur.', 'Coiffer ensuite.'],
+  },
+  'sheamoisture-gel': {
+    description:
+      'Un gel coiffant à l’huile de ricin noir de Jamaïque, pour définir les boucles et les cheveux crépus. Sa tenue forte aide à garder la forme toute la journée.',
+    usage: ['Appliquer sur cheveux humides, par petites quantités.', 'Définir les boucles en les étirant doucement.', 'Laisser sécher sans toucher.'],
+  },
+  'carols-daughter-milk': {
+    description:
+      'Un lait capillaire nourrissant et revitalisant, pour définir les boucles et hydrater les longueurs. Sa texture souple laisse les cheveux doux, avec une belle définition.',
+    usage: ['Appliquer sur cheveux humides.', 'Mouiller les mèches puis répartir du lait sur les boucles.', 'Laisser sécher ou diffuser.'],
+  },
+  'sheamoisture-coconut': {
+    description:
+      'Une crème sans rinçage à la noix de coco et à l’hibiscus, pour les cheveux bouclés et frisés. Elle hydrate et adoucit, pour des boucles plus souples et mieux définies.',
+    usage: ['Appliquer sur cheveux humides.', 'Travailler par mèches, de la racine aux pointes.', 'Laisser sécher ou coiffer.'],
+  },
+};
+
 /** Horaires d'ouverture. Vide tant qu'ils ne sont pas renseignés : la section est alors masquée. */
 export const openingHours: { days: string; hours: string }[] = [];
 
