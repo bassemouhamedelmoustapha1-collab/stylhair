@@ -1,61 +1,94 @@
 import { products, type Product } from '../data/site';
 
 /**
- * Identifiant du projet Sanity (back-office). Vide = on garde les produits de src/data/site.ts.
- * Le jeu de données public doit être lisible sans authentification.
+ * Lien CSV du tableau Google Sheets publié sur le web (Fichier → Partager → Publier sur le web → CSV).
+ * Vide = on garde les produits de src/data/site.ts.
  */
-const SANITY_PROJECT_ID = '9olyfite';
-const SANITY_DATASET = 'production';
-const SANITY_API_VERSION = '2021-06-07';
+const PRODUCTS_CSV_URL = '';
 const TIMEOUT_MS = 3000;
 
-const QUERY =
-  '*[_type == "product"] | order(order asc, name asc){ "id": slug.current, category, brand, name, size, price, text, retailer, url, "image": image.asset->url }';
-
-type Remote = Partial<Record<keyof Product, unknown>>;
-
-function isProduct(p: Remote): p is Product {
-  return (
-    typeof p.id === 'string' &&
-    typeof p.name === 'string' &&
-    typeof p.brand === 'string' &&
-    typeof p.price === 'number' &&
-    p.price >= 0
-  );
+/** Découpe un CSV simple : guillemets doubles, virgules et retours à la ligne dans les champs. */
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (c === '"') {
+        quoted = false;
+      } else {
+        field += c;
+      }
+    } else if (c === '"') {
+      quoted = true;
+    } else if (c === ',') {
+      row.push(field.trim());
+      field = '';
+    } else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field.trim());
+      if (row.some((v) => v !== '')) rows.push(row);
+      row = [];
+      field = '';
+    } else {
+      field += c;
+    }
+  }
+  row.push(field.trim());
+  if (row.some((v) => v !== '')) rows.push(row);
+  return rows;
 }
 
-function toProduct(p: Remote): Product {
+/** Accepte un lien Google Drive « partagé » et le transforme en lien d’image directe. */
+function imageUrl(raw: string): string | undefined {
+  if (!raw) return undefined;
+  const drive = raw.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+  if (drive) return `https://drive.google.com/uc?export=view&id=${drive[1]}`;
+  return raw;
+}
+
+function toProduct(headers: string[], values: string[]): Product | null {
+  const get = (key: string) => values[headers.indexOf(key)] ?? '';
+  const id = get('id');
+  const price = Number(get('prix').replace(',', '.'));
+  if (!id || !get('nom') || !Number.isFinite(price) || price < 0) return null;
   return {
-    id: p.id as string,
-    name: p.name as string,
-    brand: p.brand as string,
-    price: p.price as number,
-    category: typeof p.category === 'string' ? p.category : '',
-    size: typeof p.size === 'string' ? p.size : '',
-    text: typeof p.text === 'string' ? p.text : '',
-    retailer: typeof p.retailer === 'string' ? p.retailer : '',
-    url: typeof p.url === 'string' ? p.url : '',
-    image: typeof p.image === 'string' ? p.image : undefined,
+    id,
+    name: get('nom'),
+    brand: get('marque'),
+    category: get('categorie'),
+    size: get('format'),
+    price,
+    text: get('description'),
+    image: imageUrl(get('photo')),
+    retailer: get('revendeur'),
+    url: get('lien'),
   };
 }
 
 /**
- * Charge les produits depuis Sanity avant l'affichage et remplace la liste en place.
- * En cas d'échec, délai dépassé ou catalogue vide, la liste de secours reste en vigueur.
+ * Charge les produits depuis le tableau Google avant l'affichage et remplace la liste en place.
+ * En cas d'échec, délai dépassé ou tableau vide, la liste de secours reste en vigueur.
  */
 export async function loadCatalog(): Promise<void> {
-  const url = `https://${SANITY_PROJECT_ID}.apicdn.sanity.io/v${SANITY_API_VERSION}/data/query/${SANITY_DATASET}?query=${encodeURIComponent(QUERY)}`;
+  if (!PRODUCTS_CSV_URL) return;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetch(PRODUCTS_CSV_URL, { signal: controller.signal });
     if (!res.ok) return;
-    const data = (await res.json()) as { result?: Remote[] };
-    const remote = (data.result ?? []).filter(isProduct).map(toProduct);
+    const [headers, ...rows] = parseCsv(await res.text());
+    if (!headers) return;
+    const remote = rows.map((r) => toProduct(headers, r)).filter((p): p is Product => p !== null);
     if (remote.length === 0) return;
     products.splice(0, products.length, ...remote);
   } catch {
-    // Pas de réseau ou Sanity injoignable : on garde les produits de secours.
+    // Pas de réseau ou tableau injoignable : on garde les produits de secours.
   } finally {
     clearTimeout(timer);
   }
