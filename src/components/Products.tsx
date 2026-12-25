@@ -54,11 +54,21 @@ export default function Products() {
                 <h3 className="mt-2 font-display text-2xl text-cream">{p.name}</h3>
                 <p className="mt-3 flex-1 text-sm leading-relaxed text-mist">{p.text}</p>
                 <div className="mt-8 flex items-center justify-between gap-4 border-t border-white/10 pt-6">
-                  <span className="font-display text-2xl text-cream">
-                    {p.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
+                  <span className="flex flex-col">
+                    <span className="font-display text-2xl text-cream">
+                      {p.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
+                    </span>
+                    {p.regularPrice !== undefined && (
+                      <span className="text-xs text-mist line-through">
+                        {p.regularPrice.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
+                      </span>
+                    )}
+                    {p.promoLabel && <span className="text-[0.6rem] uppercase tracking-[0.2em] text-gold">{p.promoLabel}</span>}
+                    {p.inStock === false && <span className="text-[0.6rem] uppercase tracking-[0.2em] text-rose">Rupture de stock</span>}
                   </span>
                   <button
                     type="button"
+                    disabled={p.inStock === false}
                     onClick={() => add(p.id)}
                     aria-label={`Ajouter ${p.name} au panier`}
                     className="ml-auto mr-4 flex h-11 w-11 items-center justify-center border border-gold/60 text-cream transition-colors hover:bg-gold hover:text-ink"

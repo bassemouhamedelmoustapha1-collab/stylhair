@@ -1,94 +1,102 @@
 import { products, type Product } from '../data/site';
 
 /**
- * Lien CSV du tableau Google Sheets publié sur le web (Fichier → Partager → Publier sur le web → CSV).
- * Vide = on garde les produits de src/data/site.ts.
+ * Catalogue : les produits publiés dans Supabase remplacent la liste de secours (src/data/site.ts).
+ * Lecture publique : la politique RLS ne renvoie que les produits publiés.
+ * En cas d'échec, de délai dépassé, de configuration absente ou de catalogue vide, la liste de secours reste en vigueur.
  */
-const PRODUCTS_CSV_URL = '';
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '';
+const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? '';
 const TIMEOUT_MS = 3000;
 
-/** Découpe un CSV simple : guillemets doubles, virgules et retours à la ligne dans les champs. */
-function parseCsv(text: string): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let field = '';
-  let quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c === '"' && text[i + 1] === '"') {
-        field += '"';
-        i++;
-      } else if (c === '"') {
-        quoted = false;
-      } else {
-        field += c;
-      }
-    } else if (c === '"') {
-      quoted = true;
-    } else if (c === ',') {
-      row.push(field.trim());
-      field = '';
-    } else if (c === '\n' || c === '\r') {
-      if (c === '\r' && text[i + 1] === '\n') i++;
-      row.push(field.trim());
-      if (row.some((v) => v !== '')) rows.push(row);
-      row = [];
-      field = '';
-    } else {
-      field += c;
-    }
-  }
-  row.push(field.trim());
-  if (row.some((v) => v !== '')) rows.push(row);
-  return rows;
-}
+const SELECT = [
+  'id',
+  'name',
+  'brand',
+  'size',
+  'description',
+  'retailer',
+  'retailer_url',
+  'price',
+  'promo_price',
+  'promo_label',
+  'promo_ends_at',
+  'stock',
+  'position',
+  'categories(name)',
+  'product_variants(size,color,stock,position)',
+  'product_images(url,position)',
+].join(',');
 
-/** Accepte un lien Google Drive « partagé » et le transforme en lien d’image directe. */
-function imageUrl(raw: string): string | undefined {
-  if (!raw) return undefined;
-  const drive = raw.match(/drive\.google\.com\/file\/d\/([^/]+)/);
-  if (drive) return `https://drive.google.com/uc?export=view&id=${drive[1]}`;
-  return raw;
-}
+type Row = {
+  id: string;
+  name: string;
+  brand: string;
+  size: string;
+  description: string;
+  retailer: string;
+  retailer_url: string;
+  price: number | string;
+  promo_price: number | string | null;
+  promo_label: string;
+  promo_ends_at: string | null;
+  stock: number;
+  categories: { name: string } | null;
+  product_variants: { size: string; color: string; stock: number; position: number }[];
+  product_images: { url: string; position: number }[];
+};
 
-function toProduct(headers: string[], values: string[]): Product | null {
-  const get = (key: string) => values[headers.indexOf(key)] ?? '';
-  const id = get('id');
-  const price = Number(get('prix').replace(',', '.'));
-  if (!id || !get('nom') || !Number.isFinite(price) || price < 0) return null;
+function toProduct(row: Row, now: number): Product {
+  const basePrice = Number(row.price);
+  const promo = row.promo_price === null ? null : Number(row.promo_price);
+  const endsAt = row.promo_ends_at ? Date.parse(row.promo_ends_at) : Infinity;
+  const promoActive = promo !== null && Number.isFinite(promo) && promo < basePrice && now < endsAt;
+
+  const variants = [...(row.product_variants ?? [])].sort((a, b) => a.position - b.position);
+  const images = [...(row.product_images ?? [])].sort((a, b) => a.position - b.position).map((i) => i.url);
+  const inStock = variants.length > 0 ? variants.some((v) => v.stock > 0) : row.stock > 0;
+
   return {
-    id,
-    name: get('nom'),
-    brand: get('marque'),
-    category: get('categorie'),
-    size: get('format'),
-    price,
-    text: get('description'),
-    image: imageUrl(get('photo')),
-    retailer: get('revendeur'),
-    url: get('lien'),
+    id: row.id,
+    name: row.name,
+    brand: row.brand,
+    category: row.categories?.name ?? '',
+    size: row.size,
+    price: promoActive ? promo : basePrice,
+    regularPrice: promoActive ? basePrice : undefined,
+    promoLabel: promoActive ? row.promo_label || undefined : undefined,
+    text: row.description,
+    retailer: row.retailer,
+    url: row.retailer_url,
+    image: images[0],
+    images,
+    inStock,
+    variants: variants.map((v) => ({ size: v.size, color: v.color, stock: v.stock })),
   };
 }
 
 /**
- * Charge les produits depuis le tableau Google avant l'affichage et remplace la liste en place.
- * En cas d'échec, délai dépassé ou tableau vide, la liste de secours reste en vigueur.
+ * Charge les produits publiés depuis Supabase avant l'affichage et remplace la liste en place.
  */
 export async function loadCatalog(): Promise<void> {
-  if (!PRODUCTS_CSV_URL) return;
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(PRODUCTS_CSV_URL, { signal: controller.signal });
+    const endpoint = `${SUPABASE_URL}/rest/v1/products?select=${encodeURIComponent(SELECT)}&published=eq.true&order=position.asc`;
+    const res = await fetch(endpoint, {
+      signal: controller.signal,
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, Accept: 'application/json' },
+    });
     if (!res.ok) return;
-    const [headers, ...rows] = parseCsv(await res.text());
-    if (!headers) return;
-    const remote = rows.map((r) => toProduct(headers, r)).filter((p): p is Product => p !== null);
+    const rows = (await res.json()) as Row[];
+    if (!Array.isArray(rows)) return;
+    const now = Date.now();
+    const remote = rows.map((r) => toProduct(r, now)).filter((p) => Number.isFinite(p.price) && p.price >= 0 && p.name);
     if (remote.length === 0) return;
     products.splice(0, products.length, ...remote);
   } catch {
-    // Pas de réseau ou tableau injoignable : on garde les produits de secours.
+    // Base injoignable : on garde les produits de secours.
   } finally {
     clearTimeout(timer);
   }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { ScrollTrigger, prefersReducedMotion } from './lib/gsap';
 import { scrollToTop, startSmoothScroll, stopSmoothScroll } from './lib/scroll';
 import { matchPrestationPath, matchProductPath, usePathname } from './lib/router';
@@ -24,6 +24,9 @@ import { ContactExtras, CookieBanner, FaqSection, FloatingWhatsApp } from './com
 import CartPage from './components/CartPage';
 import OrderStatus from './components/OrderStatus';
 import { CartProvider } from './lib/cart';
+
+// Back-office : chargé seulement sur /admin, il n'alourdit pas la vitrine.
+const AdminPage = lazy(() => import('./admin/AdminPage'));
 
 export default function App() {
   return (
@@ -65,6 +68,14 @@ function Shop() {
     const t = window.setTimeout(() => ScrollTrigger.refresh(), 600);
     return () => window.clearTimeout(t);
   }, [path]);
+
+  if (path === '/admin' || path.startsWith('/admin/')) {
+    return (
+      <Suspense fallback={<main className="min-h-screen bg-ink" />}>
+        <AdminPage />
+      </Suspense>
+    );
+  }
 
   const shopRoute = path === '/panier' || path === '/commande-confirmee';
   const notFound = !isHome && !product && prestationId === null && !legal && productId === null && !shopRoute;

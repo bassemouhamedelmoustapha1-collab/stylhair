@@ -128,6 +128,14 @@ export type Product = {
   retailer: string;
   url: string;
   image?: string;
+  /** Champs renseignés depuis la base Supabase (absents avec le catalogue de secours). */
+  /** Prix public quand une promotion est active : `price` contient alors le prix promo. */
+  regularPrice?: number;
+  promoLabel?: string;
+  /** Faux si toutes les variantes (ou le stock produit) sont à zéro. */
+  inStock?: boolean;
+  images?: string[];
+  variants?: { size: string; color: string; stock: number }[];
 };
 
 /** Date du relevé des prix. */

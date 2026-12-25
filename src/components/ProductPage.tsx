@@ -87,7 +87,8 @@ export default function ProductPage({ product }: { product: Product }) {
               <button
                 type="button"
                 onClick={addToCart}
-                className="inline-flex items-center justify-center gap-3 border border-gold px-8 py-5 text-[0.7rem] uppercase tracking-[0.3em] text-cream transition-colors hover:bg-gold hover:text-ink"
+                disabled={product.inStock === false}
+                className="inline-flex items-center justify-center gap-3 border border-gold px-8 py-5 text-[0.7rem] uppercase tracking-[0.3em] text-cream transition-colors hover:bg-gold hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-cream"
               >
                 {added ? <Check className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
                 {added ? 'Ajouté au panier' : 'Ajouter au panier'}
